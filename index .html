@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kiraya Bazaar • किराया बाज़ार</title>
+  <meta name="theme-color" content="#0F6B3E" />
+  <style>
+    :root {
+      --primary: #0F6B3E;
+      --primary-dark: #064E2B;
+      --accent: #F59E0B;
+      --bg: #F3F6F4;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    /* First-Time Gate */
+    .gate-overlay {
+      position: fixed; inset: 0; background: linear-gradient(145deg, #064E2B, #0F6B3E);
+      z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .gate-card {
+      background: #fff; border-radius: 18px; width: 100%; max-width: 420px; padding: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto;
+    }
+    .gate-logo {
+      width: 52px; height: 52px; border-radius: 50%; background: #FBBF24; color: #064E2B;
+      font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 8px; border: 3px solid #FEF3C7;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 12px 14px 14px; position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; user-select: none; cursor: pointer; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 50%; background: #FBBF24; color: #064E2B;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 19px;
+      border: 2px solid #FEF3C7; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; line-height: 1.15; }
+    .brand-sub { font-size: 10.5px; color: #D1FAE5; margin-top: 2px; }
+    .header-badges { display: flex; align-items: center; gap: 6px; }
+    .cibil-pill {
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32);
+      padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #FDE68A;
+      cursor: pointer; white-space: nowrap;
+    }
+    .cart-icon-btn {
+      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+      padding: 5px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .search-box {
+      background: #fff; border-radius: 11px; padding: 8px 11px; display: flex; align-items: center; gap: 8px;
+    }
+    .search-box input { border: none; outline: none; width: 100%; font-size: 13px; color: var(--text); }
+
+    /* Categories & Filters */
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px 6px; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-item {
+      min-width: 74px; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 8px 6px; text-align: center; cursor: pointer; flex-shrink: 0;
+    }
+    .cat-item.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cat-icon { font-size: 18px; margin-bottom: 2px; }
+    .cat-name { font-size: 10.5px; font-weight: 700; line-height: 1.2; }
+
+    .filters { display: flex; align-items: center; gap: 6px; padding: 4px 14px 10px; overflow-x: auto; }
+    .chip {
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: #fff; border: 1px solid var(--border); color: var(--text); white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: #111827; color: #fff; border-color: #111827; }
+    .count-label { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+    /* Grid & Cards */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 14px; }
+    .card {
+      background: var(--card); border-radius: 13px; overflow: hidden; border: 1px solid var(--border);
+      display: flex; flex-direction: column;
+    }
+    .card-img {
+      height: 100px; background: #E5EFE9; display: flex; align-items: center; justify-content: center;
+      font-size: 36px; position: relative;
+    }
+    .dist-badge {
+      position: absolute; top: 6px; left: 6px; background: rgba(17,24,39,0.82); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+    }
+    .card-body { padding: 8px 9px 10px; flex: 1; display: flex; flex-direction: column; }
+    .card-title { font-size: 12.5px; font-weight: 800; margin-bottom: 2px; }
+    .card-meta { font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+    .price-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: auto; margin-bottom: 6px; }
+    .rent-price { font-size: 13.5px; font-weight: 900; color: var(--primary); }
+    .dep-tag { font-size: 9.5px; font-weight: 700; padding: 2px 5px; border-radius: 5px; background: #ECFDF5; color: #065F46; }
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .cart-btn {
+      background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 6px 4px;
+      border-radius: 7px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    .book-btn {
+      background: var(--primary); color: #fff; border: none; padding: 6px 4px;
+      border-radius: 7px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Sections & Panels */
+    .section { display: none; padding: 14px; }
+    .section.active { display: block; }
+    .profile-card {
+      background: #fff; border-radius: 15px; padding: 14px; border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+    }
+    .avatar-circle {
+      width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), #064E2B);
+      color: #FBBF24; font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      user-select: none; cursor: pointer; flex-shrink: 0; border: 2px solid #FBBF24;
+    }
+    .owner-badge {
+      display: inline-block; background: #DCFCE7; color: #166534; font-size: 10px;
+      font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-top: 4px;
+    }
+    .panel-box {
+      background: #fff; border-radius: 15px; padding: 13px; border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .panel-box h3 { font-size: 14px; font-weight: 800; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; }
+    .ledger-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .ledger-cell {
+      background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 10px; padding: 8px 10px;
+    }
+    .ledger-cell span { display: block; font-size: 10.5px; color: #6B7280; font-weight: 700; }
+    .ledger-cell strong { font-size: 14px; color: #111827; font-weight: 900; }
+
+    .field { margin-bottom: 9px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: #374151; margin-bottom: 3px; }
+    .field input, .field select {
+      width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid #D1D5DB; font-size: 12.5px; background: #F9FAFB;
+    }
+    .btn-primary {
+      width: 100%; background: var(--primary); color: #fff; border: none; padding: 10px;
+      border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .btn-danger {
+      background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; padding: 5px 9px;
+      border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .booking-card {
+      background: #F9FAFB; border-radius: 12px; padding: 11px; border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .otp-row { display: flex; gap: 8px; margin-top: 8px; }
+    .otp-box {
+      flex: 1; background: #ECFDF5; border: 1px dashed #16A34A; border-radius: 8px; padding: 6px; text-align: center;
+    }
+    .otp-box span { display: block; font-size: 10px; color: #166534; font-weight: 700; }
+    .otp-box strong { font-size: 14px; color: #064E2B; letter-spacing: 1.5px; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 7px 0 9px; z-index: 60;
+    }
+    .nav-btn {
+      background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10.5px; font-weight: 700; color: var(--muted); cursor: pointer; flex: 1;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn span.ico { font-size: 18px; }
+
+    /* Modal & Toast */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; width: 100%; max-width: 400px; padding: 16px;
+      max-height: 85vh; overflow-y: auto;
+    }
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff;
+      padding: 8px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 700; z-index: 250;
+      display: none; text-align: center; max-width: 92%;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Terms Gate (Bilingual) -->
+  <div id="termsGateOverlay" class="gate-overlay" style="display:none;">
+    <div class="gate-card">
+      <div class="gate-logo">K</div>
+      <h2 style="text-align:center; font-size:17px; font-weight:900; color:#064E2B; margin-bottom:4px;">किराया बाज़ार • Kiraya Bazaar</h2>
+      <p style="text-align:center; font-size:11.5px; color:#6B7280; margin-bottom:10px;">नियम व शर्तें • Terms & Conditions</p>
+
+      <div style="background:#F9FAFB; border:1px solid #E5E7EB; border-radius:11px; padding:10px; font-size:11.5px; line-height:1.55; color:#374151; margin-bottom:10px;">
+        • <strong>डिपॉजिट / Deposit:</strong> सुरक्षित वापसी पर उसी दिन रात 12:00 बजे तक वापस। Refundable on safe return before 12:00 AM.<br/>
+        • <strong>OTP सत्यापन / 2-Way OTP:</strong> लेते और लौटाते समय Pickup & Return OTP ज़रूरी है।<br/>
+        • <strong>सबूत / Proof:</strong> लौटाते समय चालू हालत का फ़ोटो/वीडियो रखें। Keep photo/video proof at return.
+      </div>
+
+      <div class="field">
+        <label>नाम / Name & UPI ID</label>
+        <input type="text" id="gateUserName" placeholder="नाम / Your Name" style="margin-bottom:6px;" />
+        <input type="text" id="gateUserUpi" placeholder="UPI ID (जैसे नाम@oksbi)" />
+      </div>
+
+      <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; margin-bottom:12px; cursor:pointer;">
+        <input type="checkbox" id="gateTermsCheckbox" style="width:17px; height:17px;" />
+        <span>नियम स्वीकार • I Agree to Terms</span>
+      </label>
+
+      <button class="btn-primary" onclick="acceptTermsAndEnter()">आगे बढ़ें • Continue →</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top">
+      <div class="brand" id="brandTapTarget">
+        <div class="brand-logo">K</div>
+        <div>
+          <div class="brand-title">किराया बाज़ार • Kiraya Bazaar</div>
+          <div class="brand-sub">📍 पटेल नगर / Patel Nagar • 1–5 km</div>
+        </div>
+      </div>
+      <div class="header-badges">
+        <div class="cibil-pill" onclick="openCibilModal()">
+          <span>CIBIL <strong id="cibilScore">315</strong></span>
+        </div>
+        <button class="cart-icon-btn" onclick="switchTab('cart')">
+          🛒 <span id="cartBadgeCount">0</span>
+        </button>
+      </div>
+    </div>
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="सामान खोजें • Search items (प्रेस, ड्रिल, कूलर, फ्रिज)..." oninput="renderStore()" />
+    </div>
+  </header>
+
+  <!-- STORE TAB -->
+  <main id="tab-store" class="section active" style="padding:0;">
+    <div class="cats" id="catList"></div>
+    <div class="filters">
+      <button class="chip active" data-rad="all" onclick="setRadius('all', this)">All • सब</button>
+      <button class="chip" data-rad="1" onclick="setRadius('1', this)">1km पास</button>
+      <button class="chip" data-rad="5" onclick="setRadius('5', this)">5km बड़ा</button>
+      <span class="count-label" id="itemCount">0 items</span>
+    </div>
+    <div id="itemsContainer"></div>
+  </main>
+
+  <!-- CART TAB -->
+  <section id="tab-cart" class="section">
+    <div class="panel-box">
+      <h3>
+        <span>🛒 कार्ट • My Cart</span>
+        <span id="cartTotalItemsLabel" style="font-size:11px; color:#0F6B3E;">0 सामान</span>
+      </h3>
+      <div id="cartContainer"></div>
+    </div>
+  </section>
+
+  <!-- BOOKINGS / ORDERS TAB -->
+  <section id="tab-bookings" class="section">
+    <div class="panel-box">
+      <h3><span>📦 मेरे ऑर्डर • My Orders (2-Way OTP)</span></h3>
+      <div id="bookingsContainer"></div>
+    </div>
+  </section>
+
+  <!-- ACCOUNT TAB -->
+  <section id="tab-account" class="section">
+    <div class="profile-card">
+      <div class="avatar-circle" id="ownerAvatarTap">K</div>
+      <div style="flex:1;">
+        <div style="font-size:15px; font-weight:900;" id="profileUserName">शुभम यादव • Shubham</div>
+        <div style="font-size:11.5px; color:#6B7280;">पटेल नगर, नई दिल्ली • Patel Nagar, Delhi</div>
+        <div id="ownerStatusBadge"></div>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <h3><span>💰 हिसाब • Deposit & Rent Ledger</span></h3>
+      <div class="ledger-grid">
+        <div class="ledger-cell">
+          <span>कुल ऑर्डर • Total Orders</span>
+          <strong id="custTotalTx">0</strong>
+        </div>
+        <div class="ledger-cell">
+          <span>कुल किराया • Total Rent</span>
+          <strong id="custTotalRent">₹0</strong>
+        </div>
+        <div class="ledger-cell">
+          <span>कुल डिपॉजिट • Total Deposit</span>
+          <strong id="custTotalDeposit" style="color:#0F6B3E;">₹0</strong>
+        </div>
+        <div class="ledger-cell">
+          <span>CIBIL स्कोर • Score</span>
+          <strong id="accCibilScore">315</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Owner / Admin Panel (Hidden until 7-tap YADAV2027 or 5-tap 1234) -->
+    <div id="adminPanelBox" class="panel-box" style="display:none; border:2px solid #0F6B3E;">
+      <h3>
+        <span>🛠️ मालिक / एडमिन • Owner & Admin</span>
+        <button class="btn-danger" onclick="lockAdminPanel()">लॉक • Lock</button>
+      </h3>
+      <div class="field">
+        <label>सामान का नाम • Item Name</label>
+        <input type="text" id="newItemName" placeholder="जैसे: स्टीम आयरन / Steam Iron" />
+      </div>
+      <div class="field">
+        <label>श्रेणी • Category</label>
+        <select id="newItemCat">
+          <option value="appliances">घरेलू • Appliances</option>
+          <option value="tools">औज़ार • Tools</option>
+          <option value="cooling">कूलर/फ्रिज • Cooling</option>
+          <option value="electronics">इलेक्ट्रॉनिक्स • Electronics</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>दूरी • Radius (km)</label>
+        <select id="newItemRad">
+          <option value="1">1 km</option>
+          <option value="5">5 km</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>दैनिक किराया • Rent / Day (₹)</label>
+        <input type="number" id="newItemRent" value="50" />
+      </div>
+      <div class="field">
+        <label>डिपॉजिट • Deposit (₹)</label>
+        <input type="number" id="newItemDep" value="200" />
+      </div>
+      <button class="btn-primary" onclick="addNewItem()">सामान जोड़ें • Add Item</button>
+    </div>
+  </section>
+
+  <!-- Modal -->
+  <div id="infoModal" class="modal-bg" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="infoModalContent"></div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="store" onclick="switchTab('store')">
+      <span class="ico">🏪</span>
+      <span>Store • स्टोर</span>
+    </button>
+    <button class="nav-btn" data-tab="cart" onclick="switchTab('cart')">
+      <span class="ico">🛒</span>
+      <span>Cart • कार्ट</span>
+    </button>
+    <button class="nav-btn" data-tab="bookings" onclick="switchTab('bookings')">
+      <span class="ico">📦</span>
+      <span>Orders • ऑर्डर</span>
+    </button>
+    <button class="nav-btn" data-tab="account" onclick="switchTab('account')">
+      <span class="ico">👤</span>
+      <span>Account • खाता</span>
+    </button>
+  </nav>
+
+  <script>
+    const STATE_KEY = "kb_v2_state";
+    const CATEGORIES = [
+      { id: "all", icon: "✨", name: "All • सब" },
+      { id: "appliances", icon: "🔌", name: "Appliances" },
+      { id: "tools", icon: "🛠️", name: "Tools" },
+      { id: "cooling", icon: "❄️", name: "Cooling" },
+      { id: "electronics", icon: "📷", name: "Electronics" }
+    ];
+
+    const DEFAULT_ITEMS = [
+      { id: 1, name: "स्टीम आयरन • Steam Iron", cat: "appliances", rad: 1, rent: 40, dep: 150, icon: "👔", dist: "0.4 km" },
+      { id: 2, name: "मिक्सर ग्राइंडर • Mixer", cat: "appliances", rad: 1, rent: 60, dep: 250, icon: "🥣", dist: "0.7 km" },
+      { id: 3, name: "ड्रिल मशीन • Drill Machine", cat: "tools", rad: 1, rent: 80, dep: 300, icon: "🔩", dist: "0.9 km" },
+      { id: 4, name: "एयर कूलर • Air Cooler", cat: "cooling", rad: 5, rent: 150, dep: 800, icon: "💨", dist: "2.3 km" },
+      { id: 5, name: "मिनी फ्रिज • Mini Fridge", cat: "cooling", rad: 5, rent: 180, dep: 1000, icon: "🧊", dist: "3.1 km" },
+      { id: 6, name: "डीएसएलआर कैमरा • DSLR", cat: "electronics", rad: 5, rent: 350, dep: 2000, icon: "📷", dist: "4.0 km" }
+    ];
+
+    let state = loadState();
+    let activeCat = "all";
+    let activeRad = "all";
+    let adminUnlocked = false;
+    let avatarTaps = 0, avatarTimer = null;
+    let brandTaps = 0, brandTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign({
+            termsAccepted: false,
+            userName: "शुभम यादव • Shubham",
+            userUpi: "",
+            cibil: 315,
+            items: DEFAULT_ITEMS,
+            cart: [],
+            bookings: []
+          }, parsed);
+        }
+      } catch (e) {}
+      return {
+        termsAccepted: false,
+        userName: "शुभम यादव • Shubham",
+        userUpi: "",
+        cibil: 315,
+        items: DEFAULT_ITEMS,
+        cart: [],
+        bookings: []
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById("tab-" + tabName);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+
+      if (tabName === "cart") renderCart();
+      if (tabName === "bookings") renderBookings();
+      if (tabName === "account") renderAccount();
+    }
+
+    function setRadius(rad, el) {
+      activeRad = rad;
+      document.querySelectorAll(".filters .chip").forEach(c => c.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderStore();
+    }
+
+    function renderCats() {
+      const box = document.getElementById("catList");
+      box.innerHTML = CATEGORIES.map(c => `
+        <div class="cat-item ${activeCat === c.id ? "active" : ""}" onclick="selectCat('${c.id}')">
+          <div class="cat-icon">${c.icon}</div>
+          <div class="cat-name">${c.name}</div>
+        </div>
+      `).join("");
+    }
+
+    function selectCat(catId) {
+      activeCat = catId;
+      renderCats();
+      renderStore();
+    }
+
+    function renderStore() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = state.items.filter(item => {
+        const matchCat = activeCat === "all" || item.cat === activeCat;
+        const matchRad = activeRad === "all" || String(item.rad) === String(activeRad);
+        const matchQ = !q || item.name.toLowerCase().includes(q);
+        return matchCat && matchRad && matchQ;
+      });
+
+      document.getElementById("itemCount").textContent = `${filtered.length} items • सामान`;
+      const container = document.getElementById("itemsContainer");
+
+      if (!filtered.length) {
+        container.innerHTML = `<div style="margin:14px; background:#fff; padding:24px; border-radius:14px; text-align:center;">कोई सामान नहीं मिला • No items found</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="grid">` + filtered.map(item => `
+        <div class="card">
+          <div class="card-img">
+            <span class="dist-badge">${item.dist || item.rad + " km"}</span>
+            <span>${item.icon || "📦"}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${item.name}</div>
+            <div class="card-meta">डिपॉजिट • Deposit: ₹${item.dep}</div>
+            <div class="price-row">
+              <span class="rent-price">₹${item.rent}/दिन</span>
+              <span class="dep-tag">Refundable</span>
+            </div>
+            <div class="card-actions">
+              <button class="cart-btn" onclick="addToCart(${item.id})">+ Cart • कार्ट</button>
+              <button class="book-btn" onclick="bookSingle(${item.id})">Book • बुक</button>
+            </div>
+          </div>
+        </div>
+      `).join("") + `</div>`;
+    }
+
+    function updateCartBadge() {
+      const count = state.cart.reduce((sum, x) => sum + x.days, 0);
+      document.getElementById("cartBadgeCount").textContent = count;
+      document.getElementById("cartTotalItemsLabel").textContent = `${state.cart.length} सामान • ${count} दिन`;
+    }
+
+    function addToCart(id) {
+      const item = state.items.find(x => x.id === id);
+      if (!item) return;
+      const existing = state.cart.find(x => x.id === id);
+      if (existing) existing.days += 1;
+      else state.cart.push({ id: item.id, name: item.name, rent: item.rent, dep: item.dep, days: 1 });
+      saveState();
+      updateCartBadge();
+      showToast("कार्ट में जोड़ा गया • Added to Cart");
+    }
+
+    function bookSingle(id) {
+      addToCart(id);
+      switchTab("cart");
+    }
+
+    function renderCart() {
+      updateCartBadge();
+      const box = document.getElementById("cartContainer");
+      if (!state.cart.length) {
+        box.innerHTML = `<p style="font-size:12.5px; color:#6B7280; padding:12px 0;">कार्ट खाली है • Your cart is empty.</p>`;
+        return;
+      }
+
+      let totalRent = 0, totalDep = 0;
+      const rows = state.cart.map((c, idx) => {
+        const r = c.rent * c.days;
+        totalRent += r;
+        totalDep += c.dep;
+        return `
+          <div class="booking-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-weight:800; font-size:13px;">${c.name}</div>
+                <div style="font-size:11px; color:#6B7280;">₹${c.rent}/दिन × ${c.days} दिन = ₹${r} | डिपॉजिट ₹${c.dep}</div>
+              </div>
+              <button class="btn-danger" onclick="removeCartItem(${idx})">हटाएं • Remove</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = rows + `
+        <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:12px; padding:11px; margin-top:8px; font-size:12.5px;">
+          <div>किराया • Rent: <strong>₹${totalRent}</strong></div>
+          <div>डिपॉजिट • Deposit: <strong>₹${totalDep}</strong></div>
+          <div style="margin-top:4px; font-size:14px; font-weight:900; color:#064E2B;">कुल • Total: ₹${totalRent + totalDep}</div>
+        </div>
+        <button class="btn-primary" style="margin-top:10px;" onclick="checkoutCart()">बुकिंग पक्की करें • Confirm Booking</button>
+      `;
+    }
+
+    function removeCartItem(idx) {
+      state.cart.splice(idx, 1);
+      saveState();
+      renderCart();
+    }
+
+    function checkoutCart() {
+      if (!state.cart.length) return;
+      const rent = state.cart.reduce((s, x) => s + x.rent * x.days, 0);
+      const dep = state.cart.reduce((s, x) => s + x.dep, 0);
+      const names = state.cart.map(x => `${x.name} (${x.days}d)`).join(", ");
+      const pickupOtp = String(Math.floor(1000 + Math.random() * 9000));
+      const returnOtp = String(Math.floor(1000 + Math.random() * 9000));
+
+      state.bookings.unshift({
+        id: "KB" + Date.now().toString().slice(-5),
+        names,
+        rent,
+        dep,
+        pickupOtp,
+        returnOtp,
+        status: "Booked • बुक"
+      });
+      state.cart = [];
+      state.cibil = Math.min(900, state.cibil + 5);
+      saveState();
+      updateCartBadge();
+      showToast("ऑर्डर बुक हो गया • Booking Confirmed!");
+      switchTab("bookings");
+    }
+
+    function renderBookings() {
+      const box = document.getElementById("bookingsContainer");
+      if (!state.bookings.length) {
+        box.innerHTML = `<p style="font-size:12.5px; color:#6B7280; padding:12px 0;">अभी कोई ऑर्डर नहीं है • No orders yet.</p>`;
+        return;
+      }
+      box.innerHTML = state.bookings.map(b => `
+        <div class="booking-card">
+          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:12.5px;">
+            <span>#${b.id} • ${b.status}</span>
+            <span>₹${b.rent + b.dep}</span>
+          </div>
+          <div style="font-size:11.5px; color:#374151; margin-top:4px;">${b.names}</div>
+          <div class="otp-row">
+            <div class="otp-box"><span>Pickup OTP</span><strong>${b.pickupOtp}</strong></div>
+            <div class="otp-box"><span>Return OTP</span><strong>${b.returnOtp}</strong></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAccount() {
+      document.getElementById("profileUserName").textContent = state.userName || "शुभम यादव • Shubham";
+      document.getElementById("cibilScore").textContent = state.cibil;
+      document.getElementById("accCibilScore").textContent = state.cibil;
+
+      const totalRent = state.bookings.reduce((s, b) => s + b.rent, 0);
+      const totalDep = state.bookings.reduce((s, b) => s + b.dep, 0);
+      document.getElementById("custTotalTx").textContent = state.bookings.length;
+      document.getElementById("custTotalRent").textContent = "₹" + totalRent;
+      document.getElementById("custTotalDeposit").textContent = "₹" + totalDep;
+
+      document.getElementById("ownerStatusBadge").innerHTML = adminUnlocked
+        ? `<span class="owner-badge">Owner / Admin Unlocked • सक्रिय</span>`
+        : `<span class="owner-badge" style="background:#F3F4F6; color:#374151;">7-Tap Avatar / 5-Tap Logo</span>`;
+
+      document.getElementById("adminPanelBox").style.display = adminUnlocked ? "block" : "none";
+    }
+
+    function addNewItem() {
+      const name = document.getElementById("newItemName").value.trim();
+      const cat = document.getElementById("newItemCat").value;
+      const rad = Number(document.getElementById("newItemRad").value) || 1;
+      const rent = Number(document.getElementById("newItemRent").value) || 50;
+      const dep = Number(document.getElementById("newItemDep").value) || 200;
+      if (!name) { showToast("नाम लिखें • Enter item name"); return; }
+      state.items.unshift({ id: Date.now(), name, cat, rad, rent, dep, icon: "📦", dist: rad + ".0 km" });
+      saveState();
+      document.getElementById("newItemName").value = "";
+      renderStore();
+      showToast("नया सामान जुड़ गया • Item Added!");
+    }
+
+    function lockAdminPanel() {
+      adminUnlocked = false;
+      renderAccount();
+      showToast("लॉक हो गया • Locked");
+    }
+
+    function promptOwnerOrAdmin(mode) {
+      const pass = prompt(mode === "owner" ? "Owner Password • मालिक पासवर्ड:" : "Admin PIN • एडमिन पिन:");
+      if (pass === null) return;
+      if ((mode === "owner" && pass === "YADAV2027") || (mode === "admin" && pass === "1234")) {
+        adminUnlocked = true;
+        switchTab("account");
+        showToast("अनलॉक हो गया • Unlocked!");
+      } else {
+        showToast("गलत पासवर्ड/पिन • Wrong code");
+      }
+    }
+
+    function openCibilModal() {
+      document.getElementById("infoModalContent").innerHTML = `
+        <h3>CIBIL स्कोर • CIBIL Score: ${state.cibil}</h3>
+        <p style="font-size:12.5px; color:#374151; line-height:1.5; margin-bottom:12px;">
+          समय पर सामान लौटाने पर स्कोर बढ़ता है। On-time returns improve your score.
+        </p>
+        <button class="btn-primary" onclick="closeModal()">ठीक है • OK</button>
+      `;
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("infoModal").classList.remove("open");
+    }
+
+    function acceptTermsAndEnter() {
+      const checked = document.getElementById("gateTermsCheckbox").checked;
+      if (!checked) {
+        showToast("कृपया नियम टिक करें • Please check agreement");
+        return;
+      }
+      const n = document.getElementById("gateUserName").value.trim();
+      const u = document.getElementById("gateUserUpi").value.trim();
+      if (n) state.userName = n;
+      if (u) state.userUpi = u;
+      state.termsAccepted = true;
+      saveState();
+      document.getElementById("termsGateOverlay").style.display = "none";
+      renderAccount();
+    }
+
+    document.getElementById("ownerAvatarTap").addEventListener("click", () => {
+      avatarTaps++;
+      clearTimeout(avatarTimer);
+      avatarTimer = setTimeout(() => { avatarTaps = 0; }, 1600);
+      if (avatarTaps >= 7) { avatarTaps = 0; promptOwnerOrAdmin("owner"); }
+    });
+
+    document.getElementById("brandTapTarget").addEventListener("click", () => {
+      brandTaps++;
+      clearTimeout(brandTimer);
+      brandTimer = setTimeout(() => { brandTaps = 0; }, 1600);
+      if (brandTaps >= 5) { brandTaps = 0; promptOwnerOrAdmin("admin"); }
+    });
+
+    if (!state.termsAccepted) {
+      document.getElementById("termsGateOverlay").style.display = "flex";
+    }
+    renderCats();
+    renderStore();
+    updateCartBadge();
+    renderAccount();
+  </script>
+</body>
+</html>
